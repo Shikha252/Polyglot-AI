@@ -1,0 +1,13 @@
+Flask>=3.0
+python-dotenv
+langdetect
+google-genai
+flask-login
+flask-sqlalchemy
+Flask-Limiter
+pyPDF2
+werkzeug
+requests
+beautifulsoup4
+waitress
+pytest

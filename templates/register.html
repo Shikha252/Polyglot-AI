@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register | Polyglot AI</title>
+  <link rel="icon" href="{{ url_for('favicon') }}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}?v=4">
+</head>
+<body>
+  <main class="auth-frame">
+    <aside class="editorial-panel">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M2 12h20"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+        </span>
+        <span>Polyglot AI</span>
+      </div>
+
+      <div class="editorial-copy">
+        <div class="editorial-kicker">New Workspace</div>
+        <h2 class="editorial-headline">One account, every conversation preserved.</h2>
+        <p class="editorial-lead">Create your account once — your threads, language preferences, and uploaded documents remain private to you.</p>
+      </div>
+
+      <ul class="editorial-list">
+        <li>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>PBKDF2-SHA256 hashed credentials and CSRF protection</span>
+        </li>
+        <li>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <span>Voice input and read-aloud controls built into chat</span>
+        </li>
+        <li>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>Clean Markdown, tables, and copyable code blocks</span>
+        </li>
+      </ul>
+    </aside>
+
+    <section class="form-panel">
+      <nav class="mode-switch" aria-label="Authentication mode">
+        <a href="{{ url_for('auth.login') }}" class="mode-tab">Sign in</a>
+        <a href="{{ url_for('auth.register') }}" class="mode-tab active">Create account</a>
+      </nav>
+
+      <h1 class="form-heading">Create account</h1>
+      <p class="form-subheading">Set up your login to start chatting.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ category if category in ['success','danger','warning','info'] else 'info' }}" role="alert">
+              {{ msg }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="field-group">
+          <label class="field-label" for="regUsername">Username</label>
+          <div class="input-wrap">
+            <input type="text" class="form-input" id="regUsername" name="username" placeholder="3 to 80 characters" minlength="3" maxlength="80" required autofocus autocomplete="username">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="regPassword">Password</label>
+          <div class="input-wrap">
+            <input type="password" class="form-input" id="regPassword" name="password" placeholder="At least 8 characters" minlength="8" required autocomplete="new-password">
+            <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password">
+              <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="strength-track">
+            <div class="strength-fill" id="strengthFill"></div>
+          </div>
+          <div class="strength-text" id="strengthText"></div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="regSubmit">Create account</button>
+
+        <div class="auth-footer">
+          Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const pwInput = document.getElementById("regPassword");
+    const toggleBtn = document.getElementById("togglePw");
+    const eyeIcon = document.getElementById("eyeIcon");
+    const strengthFill = document.getElementById("strengthFill");
+    const strengthText = document.getElementById("strengthText");
+    const regForm = document.getElementById("registerForm");
+    const regSubmit = document.getElementById("regSubmit");
+
+    toggleBtn.addEventListener("click", () => {
+      const hidden = pwInput.type === "password";
+      pwInput.type = hidden ? "text" : "password";
+      toggleBtn.setAttribute("aria-label", hidden ? "Hide password" : "Show password");
+      eyeIcon.innerHTML = hidden
+        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>'
+        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    });
+
+    pwInput.addEventListener("input", () => {
+      const val = pwInput.value;
+      if (!val) {
+        strengthFill.style.width = "0%";
+        strengthText.textContent = "";
+        return;
+      }
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (val.length >= 12) score++;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+      if (/[0-9]/.test(val) || /[^A-Za-z0-9]/.test(val)) score++;
+
+      const levels = [
+        { width: "25%", color: "#dc2626", label: "Weak — use at least 8 characters" },
+        { width: "50%", color: "#d97706", label: "Fair — add numbers or symbols" },
+        { width: "75%", color: "#2563eb", label: "Good password" },
+        { width: "100%", color: "#16a34a", label: "Strong password" },
+      ];
+      const lv = levels[Math.max(0, score - 1)];
+      strengthFill.style.width = lv.width;
+      strengthFill.style.backgroundColor = lv.color;
+      strengthText.textContent = lv.label;
+      strengthText.style.color = lv.color;
+    });
+
+    regForm.addEventListener("submit", () => {
+      regSubmit.textContent = "Creating account...";
+      regSubmit.disabled = true;
+    });
+  </script>
+</body>
+</html>

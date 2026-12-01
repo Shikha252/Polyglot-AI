@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Console | Polyglot AI</title>
+    <link rel="icon" href="{{ url_for('favicon') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+      :root {
+        --bg: #f6f6f7;
+        --surface: #ffffff;
+        --border: #e4e4e7;
+        --text: #18181b;
+        --muted: #71717a;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .top-bar {
+        height: 58px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+      }
+
+      .brand-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.96rem;
+        font-weight: 600;
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        display: grid;
+        place-items: center;
+        background: #18181b;
+        color: #ffffff;
+      }
+
+      .nav-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .nav-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        text-decoration: none;
+        transition: background-color 0.12s ease;
+      }
+
+      .nav-btn:hover {
+        background: #f4f4f5;
+        color: var(--text);
+      }
+
+      .nav-btn.primary {
+        background: #18181b;
+        border-color: #18181b;
+        color: #ffffff;
+      }
+
+      .nav-btn.primary:hover {
+        background: #27272a;
+        color: #ffffff;
+      }
+
+      .admin-shell {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 28px 20px 48px;
+      }
+
+      .page-header {
+        margin-bottom: 20px;
+      }
+
+      .page-title {
+        font-size: 1.35rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin: 0 0 4px;
+      }
+
+      .page-subtitle {
+        font-size: 0.88rem;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .stat-card {
+        padding: 16px 18px;
+        border-radius: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+
+      .stat-label {
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+
+      .stat-value {
+        font-size: 1.65rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .directory-panel {
+        border-radius: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+
+      .panel-head {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .panel-head h2 {
+        font-size: 0.98rem;
+        font-weight: 600;
+        margin: 0 0 2px;
+      }
+
+      .panel-head p {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .admin-table th {
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        font-weight: 600;
+        background: #fafafa;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 16px;
+        text-align: left;
+      }
+
+      .admin-table td {
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+        font-size: 0.88rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .admin-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .admin-table tbody tr:hover {
+        background: #fafafa;
+      }
+
+      .role-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+
+      .role-admin {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+      }
+
+      .role-user {
+        background: #f4f4f5;
+        color: #52525b;
+        border: 1px solid #e4e4e7;
+      }
+
+      .you-tag {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 6px;
+        border-radius: 5px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        background: #f4f4f5;
+        color: #52525b;
+      }
+
+      .action-group {
+        display: flex;
+        gap: 6px;
+      }
+
+      .btn-mini {
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        cursor: pointer;
+        transition: background-color 0.12s ease, border-color 0.12s ease;
+      }
+
+      .btn-mini:hover:not(:disabled) {
+        background: #f4f4f5;
+      }
+
+      .btn-mini.danger:hover:not(:disabled) {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #dc2626;
+      }
+
+      .btn-mini:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .alert {
+        border-radius: 8px;
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top-bar">
+      <a class="brand-title" href="{{ url_for('chat.home') }}">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+        </span>
+        <span>Polyglot AI</span>
+      </a>
+      <div class="nav-actions">
+        <a class="nav-btn" href="{{ url_for('chat.home') }}">Back to chat</a>
+        <a class="nav-btn primary" href="{{ url_for('admin.dashboard') }}">Refresh</a>
+        <a class="nav-btn" href="{{ url_for('auth.logout') }}">Sign out</a>
+      </div>
+    </header>
+
+    <main class="admin-shell">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ category if category in ['success','danger','warning','info'] else 'info' }} py-2 px-3 mb-3" role="alert">
+              {{ msg }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% if unauthorized %}
+        <div class="directory-panel text-center p-5">
+          <h1 class="page-title text-danger mb-2">Access Denied</h1>
+          <p class="page-subtitle mb-3">Administrator privileges are required to view this console.</p>
+          <a href="{{ url_for('chat.home') }}" class="nav-btn primary">Return to chat</a>
+        </div>
+      {% else %}
+        <div class="page-header">
+          <h1 class="page-title">Admin Console</h1>
+          <p class="page-subtitle">Workspace overview, user roles, and activity totals.</p>
+        </div>
+
+        <section class="stats-grid" aria-label="Platform statistics">
+          <div class="stat-card">
+            <div class="stat-label">Users</div>
+            <div class="stat-value">{{ summary.total_users }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Admins</div>
+            <div class="stat-value">{{ summary.total_admins }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Threads</div>
+            <div class="stat-value">{{ summary.total_conversations }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Messages</div>
+            <div class="stat-value">{{ summary.total_messages }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Documents</div>
+            <div class="stat-value">{{ summary.total_documents }}</div>
+          </div>
+        </section>
+
+        <section class="directory-panel">
+          <div class="panel-head">
+            <h2>User Directory</h2>
+            <p>Manage administrator permissions and user accounts.</p>
+          </div>
+
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>Threads</th>
+                  <th>Messages</th>
+                  <th>Docs</th>
+                  <th>Preferences</th>
+                  <th>Joined</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in stats %}
+                <tr>
+                  <td>
+                    <strong>{{ s.username }}</strong>
+                    {% if s.is_self %}
+                      <span class="you-tag">You</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span class="role-pill {{ 'role-admin' if s.is_admin else 'role-user' }}">
+                      {{ "Admin" if s.is_admin else "User" }}
+                    </span>
+                  </td>
+                  <td>{{ s.conversations }}</td>
+                  <td>{{ s.messages }}</td>
+                  <td>{{ s.documents }}</td>
+                  <td>{{ s.preferred_lang }} · {{ s.theme }}</td>
+                  <td>{{ s.created_at }}</td>
+                  <td>
+                    <div class="action-group">
+                      <form method="POST" action="{{ url_for('admin.toggle_admin', user_id=s.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn-mini" {% if s.is_self %}disabled title="Cannot modify your own role"{% endif %}>
+                          {{ "Demote" if s.is_admin else "Promote" }}
+                        </button>
+                      </form>
+                      <form method="POST" action="{{ url_for('admin.delete_user', user_id=s.id) }}" class="delete-user-form" data-username="{{ s.username }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn-mini danger" {% if s.is_self %}disabled title="Cannot delete your own account"{% endif %}>
+                          Delete
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {% endif %}
+    </main>
+    <script>
+      document.querySelectorAll(".delete-user-form").forEach((form) => {
+        form.addEventListener("submit", (e) => {
+          const uname = form.dataset.username || "this user";
+          if (!confirm(`Delete user ${uname} and all their chat history?`)) {
+            e.preventDefault();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

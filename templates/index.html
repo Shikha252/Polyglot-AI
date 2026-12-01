@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Polyglot AI</title>
+  <link rel="icon" href="{{ url_for('favicon') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5">
+</head>
+<body
+  class="{{ 'dark' if current_user.theme == 'dark' else '' }}"
+  data-theme="{{ current_user.theme or 'light' }}"
+  data-lang="{{ current_user.preferred_lang or 'auto' }}"
+  data-username="{{ current_user.username }}"
+>
+  <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside id="sidebar" class="sidebar" aria-label="Chat threads and settings">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M2 12h20"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+          </span>
+          <div class="brand-meta">
+            <h2 class="brand-name">Polyglot AI</h2>
+            <p class="user-badge">{{ current_user.username }}</p>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <button id="newChatBtn" class="btn-primary new-chat-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>New chat</span>
+      </button>
+
+      <div class="sidebar-section threads-section">
+        <div class="section-label">Conversations</div>
+        <div id="conversationList" class="conversation-list" role="list"></div>
+      </div>
+
+      <div class="sidebar-section" id="docsSection" style="display:none;">
+        <div class="section-label">Documents</div>
+        <div id="docList" class="doc-list"></div>
+      </div>
+
+      <details class="settings-drawer">
+        <summary class="section-label clickable">
+          <span>Settings &amp; tools</span>
+          <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="settings-body">
+          <div class="setting-row">
+            <div class="setting">
+              <label for="themeSelect">Theme</label>
+              <select id="themeSelect">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+            </div>
+            <div class="setting">
+              <label for="bgSelect">Surface</label>
+              <select id="bgSelect">
+                <option value="none">Clean</option>
+                <option value="pattern1">Warm</option>
+                <option value="nature">Slate</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setting">
+            <label for="langSelect">Response language</label>
+            <select id="langSelect">
+              <option value="auto">Auto-detect</option>
+              <option value="en">English</option>
+              <option value="hi">Hindi</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="ta">Tamil</option>
+            </select>
+          </div>
+
+          <div class="setting checkbox-setting">
+            <label for="ttsToggle">
+              <input type="checkbox" id="ttsToggle" checked>
+              <span>Read replies aloud (TTS)</span>
+            </label>
+          </div>
+
+          <div class="setting">
+            <button id="stopSpeakBtn" class="btn-soft btn-stop-speak" type="button" disabled>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+              <span>Stop audio</span>
+            </button>
+          </div>
+        </div>
+      </details>
+
+      <div class="sidebar-links">
+        <button id="openPasswordModalBtn" class="link-btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Change password</span>
+        </button>
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('admin.dashboard') }}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Admin console</span>
+          </a>
+        {% endif %}
+        <a href="{{ url_for('auth.logout') }}" class="logout-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sign out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Chat Canvas -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="header-left">
+          <button id="sidebarToggleBtn" class="icon-btn mobile-only" type="button" aria-label="Open menu">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 id="activeConvTitle" class="header-title">New Chat</h1>
+          <span id="docCountBadge" class="doc-pill" style="display:none;">0 docs</span>
+        </div>
+
+        <div class="header-actions">
+          <button id="headerStopSpeakBtn" class="header-btn danger-soft" type="button" style="display:none;" title="Stop voice playback">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            <span>Stop audio</span>
+          </button>
+          <button id="downloadBtn" class="header-btn" type="button" title="Export transcript">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export</span>
+          </button>
+          <button id="clearBtn" class="header-btn danger-soft" type="button" title="Clear current thread">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            <span>Clear</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="chatBox" class="chat-box" aria-live="polite"></div>
+
+      <div class="composer-shell">
+        <div id="typing" class="typing" style="display:none">
+          <span class="typing-dots"><span></span><span></span><span></span></span>
+          <span id="typingLabel">Thinking...</span>
+        </div>
+
+        <div class="input-area">
+          <input type="file" id="fileInput" accept=".pdf,.txt" hidden>
+          <button id="attachBtn" class="composer-icon-btn" type="button" title="Attach PDF or TXT to summarize & ask Q&A" aria-label="Attach PDF or TXT">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <textarea id="userInput" rows="1" placeholder="Message Polyglot AI..." autocomplete="off"></textarea>
+          <button id="voiceBtn" class="composer-icon-btn" type="button" title="Voice input" aria-label="Voice input">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+          </button>
+          <button id="sendBtn" class="send-btn" type="button" aria-label="Send message">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+        <div class="composer-note">Supports English, Hindi, French, German, Tamil, live search, and PDF/TXT Q&amp;A.</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div id="passwordModal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="pwModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="pwModalTitle">Change password</h3>
+        <button id="closePasswordModalBtn" class="icon-btn" type="button" aria-label="Close modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="changePasswordForm">
+        <div class="modal-field">
+          <label for="currentPasswordInput">Current password</label>
+          <input type="password" id="currentPasswordInput" required autocomplete="current-password">
+        </div>
+        <div class="modal-field">
+          <label for="newPasswordInput">New password (min 8 characters)</label>
+          <input type="password" id="newPasswordInput" minlength="8" required autocomplete="new-password">
+        </div>
+        <div class="modal-field">
+          <label for="confirmPasswordInput">Confirm new password</label>
+          <input type="password" id="confirmPasswordInput" minlength="8" required autocomplete="new-password">
+        </div>
+        <div id="passwordModalError" class="modal-error" style="display:none;"></div>
+        <div class="modal-actions">
+          <button type="button" id="cancelPasswordModalBtn" class="btn-soft">Cancel</button>
+          <button type="submit" id="savePasswordBtn" class="btn-primary">Update password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='script.js') }}?v=7"></script>
+</body>
+</html>

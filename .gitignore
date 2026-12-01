@@ -1,0 +1,24 @@
+# Environment & secrets
+.env
+.secret_key
+
+# Virtual environment & Python cache
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database
+app.db
+app.db-*
+*.sqlite
+*.sqlite3
+
+# Uploads (keep directory marker only)
+uploads/*
+!uploads/.gitkeep
+
+# Test & coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
